@@ -1,0 +1,125 @@
+set term pdf 
+set output '/tmp/dataset-example.pdf'
+set datafile separator ","
+set xlabel "time [s]"
+set ylabel "distance from origin [m]"
+#set logscale y 10
+# set xrange [23:23.3] # 5 packet loss
+# set xrange [22.7:23.1] # 10 packet loss
+
+# set xrange [22.6:23.4] # 25 packet loss
+
+
+set key out tmargin maxrows 1 box
+#set key top left box width -2 spacing 1.5
+#set format x "%f"
+#set xtics rotate by 45 right
+set grid
+
+
+
+
+
+
+
+
+set tics font ",18"
+set xlabel offset 0,-1 font ",20"
+set ylabel offset -4,0 font ",20"
+set key font ",14"
+# set xtics .1 # 5 losses
+# set ytics .01 # 5 losses
+# set xtics .1 # 10 losses
+# set ytics .02 # 10 losses
+# set yrange [.33:] # 10 losses
+# set xtics .2 # 25 losses
+# set ytics .03 # 25 losses
+
+
+# Tommy Hilfiger palette
+# https://i.pinimg.com/originals/a2/13/0c/a2130c3ff4148e798dfde40fab1a7b3a.jpg
+set style line 2 lc "#19294b" lw 1 # blue
+set style line 3 lc "#de3f44" lw 1 # red
+set style line 6 lc "#8f259c86" lw 1 # green
+set style line 1 lc "black" lw 1 # black
+
+
+
+
+# gen_time,issued_time,type,x,y,z,r_x,r_y,r_z
+file="foreco-over-arrivals-1-conf-5stas-0.01pif-0.0009tif-constantdist.csv"
+
+# Replicate command under losses
+real_cmd="<awk -F, 'BEGIN{lx=$7;ly=$8;lz=$9;} /real/{lx=$7;ly=$8;lz=$9;} NR>1{print($1 FS sqrt(lx^2+ly^2+lz^2))}' "
+real_cmd=real_cmd.file
+
+# Plot FORECO commands
+foreco_cmd="<awk -F, 'NR>1{print($1 FS sqrt($4^2+$5^2+$6^2))}' "
+foreco_cmd=foreco_cmd.file
+
+
+
+
+
+
+
+
+set multiplot
+
+# == dataset plot ==
+set xrange [60:200]
+set yrange [.00:.5]
+# set white rectangle as a place holder for the small plot
+set object 1 rect from 86,0.01 to 160,0.21
+set object 1 rect fc rgb 'white' fillstyle solid 0.0 noborder front
+plot real_cmd        u 1:2 w l  ls 3  lw 10 t "real trajectory",\
+     foreco_cmd u 1:2 w l  ls 2  lw 1 t "FORECO trajectory" #,\
+#    ideal_cmd       u 1:2 w l   ls 6  lw 20                  t "ideal trajectory",\
+#    joint_cmd       u 1:2 w lp  ls 2  lw 6 pt 1 ps .9        t "FORECO trajectory"
+
+
+
+# == zoom plot ==
+# set origin 25,.2
+# set size 40,0.15
+set origin 0.27,0.15
+set size 0.5,0.37
+set xrange [131.2:131.8]
+set yrange [.378:.41]
+unset ylabel
+unset xlabel
+unset label
+unset object 1
+unset key
+#unset grid
+set tics scale 1 front font ", 10"
+set xtics .4 offset 0,0.5
+set ytics 0.02 offset 0.5,0
+plot real_cmd u 1:2 w l  ls 3  lw 7 t "real trajectory",\
+     foreco_cmd u 1:2 w l  ls 2  lw 3 t "foreco trajectory" #,\
+
+unset multiplot
+
+
+
+
+
+
+reset
+set datafile separator ","
+set xrange [131.2:131.8]
+#set yrange [.3:.45]
+
+# Tommy Hilfiger palette
+# https://i.pinimg.com/originals/a2/13/0c/a2130c3ff4148e798dfde40fab1a7b3a.jpg
+set style line 2 lc "#19294b" lw 1 # blue
+set style line 3 lc "#de3f44" lw 1 # red
+set style line 6 lc "#8f259c86" lw 1 # green
+set style line 1 lc "black" lw 1 # black
+plot real_cmd u 1:2 w l  ls 3  lw 7 t "real trajectory",\
+     foreco_cmd u 1:2 w l  ls 2  lw 3 t "foreco trajectory" #,\
+
+
+
+
+

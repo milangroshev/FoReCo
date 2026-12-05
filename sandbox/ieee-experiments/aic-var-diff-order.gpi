@@ -1,0 +1,16 @@
+set term eps
+set output '/tmp/aic-var-diff-order.eps'
+
+set ylabel 'L_{l+1}/L_l'
+set xlabel 'AIC_l-AIC_{l+1}'
+set xrange [0:60]
+set logscale y
+set grid
+set ytics format '%g'
+
+f(x)=exp(x/2+36)
+
+plot f(x) lw 8 notitle
+
+
+

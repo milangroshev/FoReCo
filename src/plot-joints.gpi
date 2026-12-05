@@ -1,0 +1,42 @@
+set term eps
+set output '/tmp/joints.eps'
+set datafile separator ","
+set xlabel "time [s]"
+set ylabel "distance from origin [m]"
+#set logscale y 10
+set xtics rotate by 45 right
+#set xrange [1626282850:]
+set format x "%f"
+set grid
+
+
+set style line 1 lc "#5d50cf" lw 1 # ideal blue
+set style line 2 lc "#50cf59" lw 2 # FORECO green
+set style line 3 lc "red" lw 4     # FORECO green
+set style line 4 lc "black" lw 8     # FORECO black
+
+
+# Assumed columns:
+# gen_time,arrival_time,type,x,y,z,r_x,r_y,r_z
+set title "Simulation 0% loss 0 packets lost"
+
+
+
+foreco_csv="/tmp/joints-foreco-xyz.csv"
+joints_csv="/tmp/joints-losses-xyz.csv"
+
+
+foreco_cmd=sprintf("<awk -F, 'NR>1{ %s }' %s",\
+                   'printf("%.9f,%f\n", $1/10^9, sqrt($4^2+$5^2+$6^2))',\
+                   foreco_csv)
+joint_cmd=sprintf("<awk -F, 'NR>1{ %s }' %s",\
+                  'printf("%.9f,%f\n", $1/10^9, sqrt($4^2+$5^2+$6^2))',\
+                  joints_csv)
+
+
+
+#plot joint_cmd u 1:2 w lp ls 2 t "joints",\
+#     foreco_cmd u 1:2 w lp ls 4 pt 2 t "joints w/ foreco",\
+
+plot foreco_cmd u 1:2 w lp ls 4 pt 2 ps .1 t "joints w/ foreco"
+

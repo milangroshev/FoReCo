@@ -1,0 +1,156 @@
+set term pdf
+set output '/tmp/foreco-sim-out-xyz.pdf'
+set datafile separator ","
+set xlabel "time [s]"
+set ylabel "distance from origin [m]"
+#set logscale y 10
+# set xrange [23:23.3] # 5 packet loss
+# set xrange [22.7:23.1] # 10 packet loss
+set xrange [22.6:23.4] # 25 packet loss
+
+
+#set key out tmargin maxrows 2 box
+set key top left box width -2 spacing 1.5
+#set format x "%f"
+#set xtics rotate by 45 right
+set grid
+
+
+
+
+
+
+ideal_joints_csv="/tmp/robot-simulator/ideal/joints_ideal-xyz.csv"
+
+lossy_joints_csv="/tmp/joints_no_foreco-xyz.csv"
+joints_csv="/tmp/joints-xyz.csv"
+issued_csv="/tmp/issued-xyz.csv"
+
+
+issued_csv="/tmp/robot-simulator/5/issued_5consecutive-xyz.csv"
+joints_csv="/tmp/robot-simulator/5/joints_foreco_5consecutive-xyz.csv"
+lossy_joints_csv="/tmp/robot-simulator/5/joints_5consecutive-xyz.csv"
+
+
+issued_csv="/tmp/robot-simulator/10/issued_10consecutive-xyz.csv"
+#issued_csv="/tmp/robot-simulator/10/issued_10consecutive_01tolerance.csv"
+joints_csv="/tmp/robot-simulator/10/joints_foreco_10consecutive-xyz.csv"
+#joints_csv= "/tmp/robot-simulator/10/joints_foreco_10consecutive_01tolerance.csv"
+lossy_joints_csv="/tmp/robot-simulator/10/joints_10consecutive-xyz.csv"
+ 
+issued_csv="/tmp/robot-simulator/25/issued_25consecutive-xyz.csv"
+joints_csv="/tmp/robot-simulator/25/joints_foreco_25consecutive-xyz.csv"
+lossy_joints_csv="/tmp/robot-simulator/25/joints_25consecutive-xyz.csv"
+
+# Assumed columns:
+# gen_time,arrival_time,type,x,y,z,r_x,r_y,r_z
+#set title "FORECO in simulation 1% loss 4 packets lost"
+
+
+set tics font ",18"
+set xlabel offset 0,-1 font ",20"
+set ylabel offset -4,0 font ",20"
+set key font ",14"
+set xtics .1 # 5 losses
+set ytics .01 # 5 losses
+set xtics .1 # 10 losses
+set ytics .02 # 10 losses
+set yrange [.33:] # 10 losses
+set xtics .2 # 25 losses
+set ytics .03 # 25 losses
+
+
+# # shift 5 packet loss
+joints_off=".38"
+lossy_off=".38"
+ideal_off=".19"
+
+# shift 10 packet loss
+issued_off=".23"
+joints_off=".31"
+lossy_off=".37"
+ideal_off=".19"
+
+# shift 25 packet loss
+issued_off=".23"
+joints_off=".24"
+lossy_off=".16"
+ideal_off=".19"
+
+
+############################
+# COMMANDS TO PRINT FORECO #
+############################
+offset=system(sprintf("awk -F, 'NR==2{print $1}' %s", issued_csv))
+offset_print='printf("%.9f,%f\n", ($1-'.offset.'+'.issued_off.'), sqrt($4^2+$5^2+$6^2))'
+real_cmd=sprintf("<awk -F, '/real/{ %s }' %s", offset_print, issued_csv)
+foreco_cmd=sprintf("<awk -F, 'NR>1{ %s }' %s", offset_print, issued_csv)
+forecast_cmd=sprintf("<awk -F, '/forecast/{ %s }' %s",   offset_print,  issued_csv)
+
+######################
+# JOINTS WITH FORECO #
+######################
+# Derive offset based on a reference distance, e.g., 0.01
+# offset=system(sprintf("awk -F, 'BEGIN{i=0} NR>1 && i==0 && sqrt((sqrt($4^2+$5^2+$6^2)-0.48)^2)<0.01{print $1; i=1}' %s", joints_csv))
+offset=system(sprintf("awk -F, 'NR==2{print $1}' %s", joints_csv))
+offset_print='printf("%.9f,%f\n", ($1-'.offset.')/10^9+'.joints_off.', sqrt($4^2+$5^2+$6^2))'
+joint_cmd=sprintf("<awk -F, 'NR>1{ %s }' %s",\
+                  offset_print, joints_csv)
+
+##########################
+# JOINTS W/ LOSS COMMAND #
+##########################
+# Derive offset based on a reference distance, e.g., 0.01
+# offset=system(sprintf("awk -F, 'BEGIN{i=0} NR>1 && i==0 && sqrt((sqrt($4^2+$5^2+$6^2)-0.48)^2)<0.01{print $1; i=1}' %s", lossy_joints_csv))
+#
+offset=system(sprintf("awk -F, 'NR==2{print $1}' %s", lossy_joints_csv))
+offset_print='printf("%.9f,%f\n", ($1-'.offset.')/10^9+'.lossy_off.', sqrt($4^2+$5^2+$6^2))'
+lossy_joint_cmd=sprintf("<awk -F, 'NR>1{ %s }' %s",\
+                  offset_print, lossy_joints_csv)
+
+######################
+# IDEAL JOINT STATES #
+######################
+offset=system(sprintf("awk -F, 'NR==2{print $1}' %s", ideal_joints_csv))
+offset_print='printf("%.9f,%f\n", ($1-'.offset.')/10^9+'.ideal_off.', sqrt($4^2+$5^2+$6^2))'
+ideal_cmd=sprintf("<awk -F, 'NR>1{ %s }' %s", offset_print, ideal_joints_csv)
+
+
+set style line 1 lc "#4a8af4" lw 3 # ideal blue
+set style line 2 lc "#34a853" lw 1 # FORECO green
+set style line 3 lc "#6fff0000" lw 1 # red
+set style line 4 lc "black" lw 8     # FORECO black
+set style line 6 lc "orange" lw 1
+
+
+# https://i.pinimg.com/originals/7b/56/f6/7b56f69323f15415f5c2160a1330583a.jpg
+set style line 3 lc "#6fab4a43"
+set style line 6 lc "#04a8aa"
+set style line 2 lc "#0b7a74"
+
+# Tommy Hilfiger palette
+# https://i.pinimg.com/originals/a2/13/0c/a2130c3ff4148e798dfde40fab1a7b3a.jpg
+set style line 2 lc "#19294b" lw 1 # blue
+set style line 3 lc "#de3f44" lw 1 # red
+set style line 6 lc "#8f259c86" lw 1 # green
+
+set style line 1 lc "black" lw 1 # black
+
+
+
+
+## # DEBUG WITH FORECO AND FORECASTS
+## plot foreco_cmd      u 1:2 w lp  ls 1 lw 7 pt 1 ps .9   t "FORECO",\
+##      lossy_joint_cmd u 1:2 w lp  ls 3  lw 7 pt 7 pi -1 ps .4  t "real trajectory",\
+##      ideal_cmd       u 1:2 w l   ls 6  lw 20                  t "ideal trajectory",\
+##      joint_cmd       u 1:2 w lp  ls 2  lw 6 pt 1 ps .9        t "FORECO trajectory",\
+##      forecast_cmd    u 1:2 w p   ls 1  lw 6 pt 4 ps 1.6       t "forecast (VAR)"
+##      #real_cmd        u 1:2 w p  ls 6 lw 5 pt 7 ps .8   t "on-time",\
+
+# Paper plots
+plot lossy_joint_cmd u 1:2 w lp  ls 3  lw 7 pt 7 pi -1 ps .4  t "real trajectory",\
+     ideal_cmd       u 1:2 w l   ls 6  lw 20                  t "ideal trajectory",\
+     joint_cmd       u 1:2 w lp  ls 2  lw 6 pt 1 ps .9        t "FORECO trajectory"
+
+# plot real_cmd u 1:2 w lp ls 4 pt 2 t "on-time",\
+#      joint_cmd u 1:2 w lp ls 2 t "joint states"

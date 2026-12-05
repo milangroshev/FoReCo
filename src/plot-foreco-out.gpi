@@ -1,0 +1,28 @@
+set term eps
+set output '/tmp/foreco-out-xyz.eps'
+set datafile separator ","
+set xlabel "time [s]"
+set ylabel "distance from origin [m]"
+#set logscale y 10
+#set xtics rotate by 45 right
+set xrange [318.5:319]
+set grid
+
+
+set style line 1 lc "#5d50cf" lw 6 # ideal blue
+set style line 2 lc "#50cf59" lw 3 # FORECO green
+set style line 3 lc "red" lw 3     # FORECO green
+set style line 4 lc "black" lw 3     # FORECO black
+
+
+# Assumed columns:
+# gen_time,arrival_time,type,x,y,z,r_x,r_y,r_z
+
+plot "<awk -F, 'NR>1{print $2 FS sqrt($7^2+$8^2+$9^2)}' /tmp/foreco-out-xyz.csv"\
+        u 1:2 w l ls 1 t "ideal",\
+     "<awk -F, 'NR>1{print $2 FS sqrt($4^2+$5^2+$6^2)}' /tmp/foreco-out-xyz.csv"\
+        u 1:2 w l ls 2 t "FORECO (MA)",\
+     "<awk -F, 'NR>1{print $2 FS sqrt($4^2+$5^2+$6^2)}' /tmp/foreco-out-xyz-var.csv"\
+        u 1:2 w l ls 3 t "FORECO (VAR) - 7toForc",\
+     "<awk -F, 'NR>1{print $2 FS sqrt($4^2+$5^2+$6^2)}' /tmp/foreco-out-xyz-var-1-to-forec.csv"\
+        u 1:2 w l ls 4 t "FORECO (VAR) - 1toForc",\

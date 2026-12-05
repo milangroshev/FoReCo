@@ -1,0 +1,27 @@
+{
+    "BS": 30,
+    "tol": 0.005,
+    "del_tol": 1,
+    "recover": 1,
+    "skip_loss": true,
+    "lag": 25,
+    "ahead": 1,
+    "buffer": "mixed",
+    "forecast": "var",
+    "foreco_deployment": "parallel",
+    "forecast_params": {
+        "model": "/home/netcom/Desktop/var-model-20ms-25lag-100per.plk"
+    },
+    "security_params": {
+        "model": "ArmWatchDog",
+        "tolerance": [
+            [0.1120000000000001,   -0.07700000000000007],
+            [0.07600000000000001,  -0.07500000000000001],
+            [0.07499999999999998,  -0.07700000000000007],
+            [0.058000000000000024, -0.05100000000000002],
+            [0.015,                -0.022000000000000002],
+            [0.056,                -0.046]
+        ],
+        "comment": "positive, and negative tolerances; derived using max/min(df['joint_6'].values[1:] - df['joint_6'].values[:-1])"
+    }
+}

@@ -1,0 +1,18 @@
+set term eps
+set output '/tmp/hist.eps'
+set datafile separator ","
+set xlabel "packet idx"
+set ylabel "service time [ms]"
+set logscale y 10
+set xtics rotate by 45 right
+
+
+
+f(x) = mean_y
+fit f(x) "<awk -F, '(NR>1 && $14<7){print $1 FS ($8-$4)*1000 }' /tmp/arrivals.csv" u 1:2 via mean_y
+
+# Assumed columns:
+# id_number,customer_class,node,arrival_date,waiting_time,service_start_date,service_time,service_end_date,time_blocked,exit_date,destination,queue_size_at_arrival,queue_size_at_departure,m
+
+set label 3 gprintf("Mean = %g [ms]", mean_y) at 0,0.1 boxed front font ",12"
+plot "<awk -F, 'NR>1{print $1 FS ($8-$4)*1000 FS $14}' /tmp/arrivals.csv" u 1:2:3 w p palette ps .2 pt 7 notitle
